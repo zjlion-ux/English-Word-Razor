@@ -1,0 +1,51 @@
+<view class="container">
+  <!-- 单元选择器 -->
+  <view class="unit-selector card">
+    <view class="row space-between">
+      <text class="subtitle">Unit {{currentUnit}}</text>
+      <view class="unit-controls">
+        <button class="btn-secondary" size="mini" bindtap="prevUnit" disabled="{{currentUnit <= 1}}">上一单元</button>
+        <button class="btn-secondary" size="mini" bindtap="nextUnit" disabled="{{currentUnit >= totalUnits}}">下一单元</button>
+      </view>
+    </view>
+    <view class="unit-progress">
+      <text class="text-muted">{{learnedCount}}/{{unitTotal}} 单词已学习</text>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{unitProgress}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 单词列表 -->
+  <view class="word-list">
+    <view wx:for="{{wordList}}" wx:key="id" class="word-item card" bindtap="viewWordDetail" data-word-id="{{item.id}}">
+      <view class="word-header row space-between">
+        <view class="word-info">
+          <text class="word-text">{{item.word}}</text>
+          <text class="phonetic">{{item.phonetic}}</text>
+        </view>
+        <view class="word-actions">
+          <image class="audio-icon" src="/images/audio.png" bindtap="playAudio" data-audio="{{item.audio}}" catchtap></image>
+          <image class="star-icon {{item.isMarked ? 'marked' : ''}}" src="{{item.isMarked ? '/images/star-filled.png' : '/images/star-empty.png'}}" bindtap="toggleMark" data-word-id="{{item.id}}" catchtap></image>
+        </view>
+      </view>
+      <view class="word-meaning">{{item.meaning}}</view>
+      <view class="word-footer row space-between">
+        <view class="proficiency">
+          <text class="text-muted">熟练度：</text>
+          <view class="stars">
+            <text wx:for="{{5}}" wx:key="index" class="star {{index < item.proficiency ? 'filled' : 'empty'}}">★</text>
+          </view>
+        </view>
+        <text class="study-count text-muted">已学{{item.studyCount || 0}}次</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 学习按钮 -->
+  <view class="study-footer">
+    <button class="btn-primary" bindtap="startStudy" wx:if="{{wordList.length > 0}}">
+      开始学习本单元
+    </button>
+  </view>
+</view>

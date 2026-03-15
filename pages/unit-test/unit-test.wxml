@@ -1,0 +1,101 @@
+<view class="container">
+  <!-- 测验头部 -->
+  <view class="test-header card">
+    <view class="test-info">
+      <text class="test-title">Unit {{unit}} 单元测验</text>
+      <text class="test-subtitle">共 {{totalQuestions}} 题，已完成 {{currentIndex}} 题</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress}}%"></view>
+    </view>
+  </view>
+
+  <!-- 题目区域 -->
+  <view class="question-card card" wx:if="{{!isComplete && currentQuestion}}">
+    <view class="question-type">
+      <text class="type-badge {{questionType === 'spelling' ? 'type-spelling' : 'type-pronunciation'}}">
+        {{questionType === 'spelling' ? '拼写题' : '发音题'}}
+      </text>
+    </view>
+
+    <!-- 拼写题 -->
+    <view wx:if="{{questionType === 'spelling'}}">
+      <view class="question-content">
+        <text class="question-text">{{currentQuestion.meaning}}</text>
+        <text class="question-hint">请根据释义拼写单词</text>
+      </view>
+      <view class="answer-area">
+        <input class="input" placeholder="请输入单词拼写" value="{{userAnswer}}" bindinput="onAnswerInput" confirm-type="done" bindconfirm="submitAnswer" />
+        <view class="word-length">
+          <text wx:for="{{currentQuestion.word.length}}" wx:key="index" class="letter-box {{userAnswer.length > index ? 'filled' : ''}}">
+            {{userAnswer.length > index ? userAnswer[index].toUpperCase() : ''}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 发音题 -->
+    <view wx:if="{{questionType === 'pronunciation'}}">
+      <view class="question-content">
+        <text class="question-text">请听发音选择正确的单词</text>
+        <view class="audio-play-btn" bindtap="playQuestionAudio">
+          <image src="/images/audio.png" class="audio-icon"></image>
+          <text>点击播放发音</text>
+        </view>
+      </view>
+      <view class="options-area">
+        <view wx:for="{{options}}" wx:key="index" class="option-item {{selectedOption === index ? 'selected' : ''}}" bindtap="selectOption" data-index="{{index}}">
+          <text class="option-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="submit-area">
+      <button class="btn-primary" bindtap="submitAnswer" disabled="{{!canSubmit}}">
+        提交答案
+      </button>
+    </view>
+
+    <!-- 结果反馈 -->
+    <view class="result-feedback {{answerResult === 'correct' ? 'correct' : 'wrong'}}" wx:if="{{answerResult}}">
+      <view class="result-icon">{{answerResult === 'correct' ? '✅' : '❌'}}</view>
+      <view class="result-text">
+        <text wx:if="{{answerResult === 'correct'}}">回答正确！太棒了！</text>
+        <text wx:else>回答错误，正确答案是：{{currentQuestion.word}}</text>
+      </view>
+      <button class="btn-secondary mt-20" bindtap="nextQuestion">
+        下一题
+      </button>
+    </view>
+  </view>
+
+  <!-- 测验完成 -->
+  <view class="result-card card" wx:if="{{isComplete}}">
+    <view class="result-icon">🎉</view>
+    <text class="result-title">测验完成！</text>
+    <view class="score-display">
+      <text class="score-text">{{score}} / {{totalQuestions}}</text>
+      <text class="score-rate">{{scoreRate}}%</text>
+    </view>
+    <view class="result-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{correctCount}}</text>
+        <text class="stat-label">正确题数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{wrongCount}}</text>
+        <text class="stat-label">错误题数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{timeSpent}}</text>
+        <text class="stat-label">用时(分钟)</text>
+      </view>
+    </view>
+    <view class="result-actions">
+      <button class="btn-primary" bindtap="reviewMistakes">查看错题</button>
+      <button class="btn-secondary" bindtap="restartTest" style="margin-top: 20rpx;">重新测验</button>
+      <button class="btn-secondary" bindtap="goBack" style="margin-top: 20rpx;">返回首页</button>
+    </view>
+  </view>
+</view>

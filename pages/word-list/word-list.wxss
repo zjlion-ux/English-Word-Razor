@@ -1,0 +1,105 @@
+/* 单词列表页面样式 */
+.unit-selector {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.unit-controls {
+  display: flex;
+  flex-direction: row;
+  gap: 16rpx;
+}
+
+.unit-controls button {
+  font-size: 24rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 20rpx;
+}
+
+.unit-progress {
+  margin-top: 20rpx;
+}
+
+.unit-progress text {
+  font-size: 24rpx;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.word-list {
+  margin-top: 20rpx;
+}
+
+.word-item {
+  margin-bottom: 20rpx;
+}
+
+.word-header {
+  margin-bottom: 16rpx;
+}
+
+.word-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+}
+
+.word-text {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.phonetic {
+  font-size: 24rpx;
+  color: #7f8c8d;
+  font-family: 'Times New Roman', serif;
+}
+
+.word-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 24rpx;
+  align-items: center;
+}
+
+.audio-icon, .star-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.star-icon.marked {
+  filter: brightness(1.2);
+}
+
+.word-meaning {
+  font-size: 28rpx;
+  color: #34495e;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+}
+
+.word-footer {
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.proficiency {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.study-count {
+  font-size: 24rpx;
+}
+
+.study-footer {
+  padding: 40rpx 0 60rpx;
+  text-align: center;
+}

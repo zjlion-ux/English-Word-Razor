@@ -1,0 +1,104 @@
+<view class="container">
+  <!-- 学习进度 -->
+  <view class="progress-card card" wx:if="{{mode === 'study'}}">
+    <view class="progress-header row space-between">
+      <text class="subtitle">学习进度</text>
+      <text class="text-muted">{{currentIndex + 1}}/{{totalWords}}</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress}}%"></view>
+    </view>
+  </view>
+
+  <!-- 单词卡片 -->
+  <view class="word-card" wx:if="{{currentWord}}">
+    <text class="word">{{currentWord.word}}</text>
+    <text class="phonetic">{{currentWord.phonetic}}</text>
+    
+    <view class="audio-control" bindtap="playWordAudio">
+      <image src="/images/audio-white.png" class="audio-icon"></image>
+      <text>点击播放发音</text>
+    </view>
+
+    <view class="meaning-section" wx:if="{{showMeaning || mode !== 'study'}}">
+      <text class="meaning">{{currentWord.meaning}}</text>
+      
+      <view class="usage-section" wx:if="{{currentWord.usage}}">
+        <text class="section-title">💡 用法要点</text>
+        <text class="usage">{{currentWord.usage}}</text>
+      </view>
+
+      <view class="example-section" wx:if="{{currentWord.example}}">
+        <text class="section-title">📝 例句</text>
+        <text class="example">{{currentWord.example}}</text>
+      </view>
+    </view>
+
+    <!-- 显示/隐藏释义按钮 -->
+    <button class="btn-secondary mt-30" bindtap="toggleMeaning" wx:if="{{mode === 'study'}}">
+      {{showMeaning ? '隐藏释义' : '显示释义'}}
+    </button>
+  </view>
+
+  <!-- 学习操作区 -->
+  <view class="action-section card" wx:if="{{mode === 'study'}}">
+    <view class="proficiency-select">
+      <text class="section-title">掌握程度：</text>
+      <view class="proficiency-buttons">
+        <button class="prof-btn btn-danger" bindtap="markProficiency" data-level="1">不认识</button>
+        <button class="prof-btn btn-warning" bindtap="markProficiency" data-level="3">有点印象</button>
+        <button class="prof-btn btn-success" bindtap="markProficiency" data-level="5">完全掌握</button>
+      </view>
+    </view>
+
+    <!-- 发音测评 -->
+    <view class="pronunciation-test mt-40">
+      <text class="section-title">🗣️ 发音测评</text>
+      <view class="record-area">
+        <view class="record-btn {{isRecording ? 'recording' : ''}}" bindtap="toggleRecording">
+          <text wx:if="{{!isRecording}}">按住录音</text>
+          <text wx:else>录音中...</text>
+        </view>
+        <text class="record-tip">点击录音，对比你的发音</text>
+      </view>
+      
+      <view class="pronunciation-result" wx:if="{{pronunciationScore}}">
+        <text class="score-text">发音得分：{{pronunciationScore}}分</text>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{pronunciationScore}}%; background: {{pronunciationScore >= 80 ? '#27ae60' : pronunciationScore >= 60 ? '#f39c12' : '#e74c3c'}};"></view>
+        </view>
+        <text class="score-tip">{{pronunciationScore >= 80 ? '发音很标准哦！👍' : pronunciationScore >= 60 ? '发音不错，继续加油~' : '发音有待提高，多听多练哦'}}</text>
+      </view>
+    </view>
+
+    <!-- 标记生词 -->
+    <view class="mark-section mt-40">
+      <button class="btn-secondary {{isMarked ? 'marked' : ''}}" bindtap="toggleMark">
+        {{isMarked ? '✅ 已加入生词本' : '⭐ 加入生词本'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 非学习模式的操作区 -->
+  <view class="action-section card" wx:if="{{mode !== 'study' && currentWord}}">
+    <view class="word-actions">
+      <button class="btn-secondary" bindtap="playWordAudio">
+        🔊 播放发音
+      </button>
+      <button class="btn-secondary {{isMarked ? 'marked' : ''}}" bindtap="toggleMark" style="margin-top: 20rpx;">
+        {{isMarked ? '✅ 已加入生词本' : '⭐ 加入生词本'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 学习完成提示 -->
+  <view class="complete-card card" wx:if="{{isComplete}}">
+    <view class="complete-icon">🎉</view>
+    <text class="complete-title">本单元学习完成！</text>
+    <text class="complete-subtitle">你已经学习了 {{totalWords}} 个单词</text>
+    <view class="complete-actions">
+      <button class="btn-primary" bindtap="goToTest">去做单元测验</button>
+      <button class="btn-secondary" bindtap="goBack" style="margin-top: 20rpx;">返回单词列表</button>
+    </view>
+  </view>
+</view>

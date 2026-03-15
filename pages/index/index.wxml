@@ -1,0 +1,73 @@
+<view class="container">
+  <!-- 头部欢迎区域 -->
+  <view class="header-card card">
+    <view class="welcome">
+      <text class="greeting">今天也要加油背单词哦！💪</text>
+      <text class="date">{{currentDate}}</text>
+    </view>
+    <view class="study-stats">
+      <view class="stat-item">
+        <text class="stat-number">{{todayStudyCount}}</text>
+        <text class="stat-label">今日学习</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{totalStudyCount}}</text>
+        <text class="stat-label">累计学习</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{masteryRate}}%</text>
+        <text class="stat-label">掌握率</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日学习任务 -->
+  <view class="card">
+    <view class="section-header">
+      <text class="subtitle">今日学习任务</text>
+      <text class="text-muted">{{learnedToday}}/{{dailyTarget}} 个单词</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress}}%"></view>
+    </view>
+    <view class="task-actions">
+      <button class="btn-primary" bindtap="startLearning">
+        开始学习 Unit {{currentUnit}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="function-grid">
+    <view class="function-item card" bindtap="goToUnitTest">
+      <view class="function-icon">📝</view>
+      <text class="function-title">单元测验</text>
+      <text class="function-desc">检验学习成果</text>
+    </view>
+    <view class="function-item card" bindtap="goToMistakeBook">
+      <view class="function-icon">📚</view>
+      <text class="function-title">生词本</text>
+      <text class="function-desc">难点重点复习</text>
+    </view>
+    <view class="function-item card" bindtap="goToWordList">
+      <view class="function-icon">📖</view>
+      <text class="function-title">单词库</text>
+      <text class="function-desc">浏览所有单词</text>
+    </view>
+    <view class="function-item card" bindtap="showStudyReport">
+      <view class="function-icon">📊</view>
+      <text class="function-title">学习报告</text>
+      <text class="function-desc">查看学习数据</text>
+    </view>
+  </view>
+
+  <!-- 学习建议 -->
+  <view class="card tip-card">
+    <view class="tip-header">💡 今日学习建议</view>
+    <view class="tip-content">
+      <text>1. 建议每天学习1-2个单元，效果更佳</text>
+      <text>2. 完成学习后及时进行单元测验巩固</text>
+      <text>3. 生词本中的单词要定期复习哦</text>
+    </view>
+  </view>
+</view>

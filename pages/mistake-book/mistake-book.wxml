@@ -1,0 +1,88 @@
+<view class="container">
+  <!-- 头部统计 -->
+  <view class="header-card card">
+    <view class="stat-info">
+      <text class="stat-title">我的生词本</text>
+      <text class="stat-count">共 {{mistakeWordCount}} 个生词</text>
+    </view>
+    <view class="header-actions">
+      <button class="btn-secondary" size="mini" bindtap="reviewAll">
+        全部复习
+      </button>
+    </view>
+  </view>
+
+  <!-- 筛选和搜索 -->
+  <view class="filter-section card">
+    <view class="search-box">
+      <image src="/images/search.png" class="search-icon"></image>
+      <input class="search-input" placeholder="搜索单词" value="{{searchKeyword}}" bindinput="onSearchInput" />
+      <image wx:if="{{searchKeyword}}" src="/images/close.png" class="close-icon" bindtap="clearSearch" />
+    </view>
+    <view class="filter-tabs">
+      <text class="tab-item {{currentFilter === 'all' ? 'active' : ''}}" bindtap="switchFilter" data-filter="all">
+        全部
+      </text>
+      <text class="tab-item {{currentFilter === 'unit' ? 'active' : ''}}" bindtap="switchFilter" data-filter="unit">
+        按单元
+      </text>
+      <text class="tab-item {{currentFilter === 'proficiency' ? 'active' : ''}}" bindtap="switchFilter" data-filter="proficiency">
+        按熟练度
+      </text>
+    </view>
+  </view>
+
+  <!-- 单元筛选器 -->
+  <view class="unit-selector card" wx:if="{{currentFilter === 'unit'}}">
+    <picker bindchange="onUnitChange" value="{{selectedUnitIndex}}" range="{{unitList}}">
+      <view class="picker-text">
+        当前选择：{{selectedUnitIndex === -1 ? '全部单元' : 'Unit ' + unitList[selectedUnitIndex]}}
+      </view>
+    </picker>
+  </view>
+
+  <!-- 熟练度筛选器 -->
+  <view class="proficiency-filter card" wx:if="{{currentFilter === 'proficiency'}}">
+    <view class="proficiency-options">
+      <text wx:for="{{proficiencyLevels}}" wx:key="level" class="proficiency-option {{selectedProficiency === item.level ? 'active' : ''}}" bindtap="selectProficiency" data-level="{{item.level}}">
+        {{item.text}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 单词列表 -->
+  <view class="word-list" wx:if="{{filteredWords.length > 0}}">
+    <view wx:for="{{filteredWords}}" wx:key="id" class="word-item card" bindtap="viewWordDetail" data-word-id="{{item.id}}">
+      <view class="word-header row space-between">
+        <view class="word-info">
+          <text class="word-text">{{item.word}}</text>
+          <text class="phonetic">{{item.phonetic}}</text>
+          <text class="unit-tag">Unit {{item.unit}}</text>
+        </view>
+        <view class="word-actions">
+          <image class="audio-icon" src="/images/audio.png" bindtap="playAudio" data-audio="{{item.audio}}" catchtap></image>
+          <image class="remove-icon" src="/images/delete.png" bindtap="removeFromMistakeBook" data-word-id="{{item.id}}" catchtap></image>
+        </view>
+      </view>
+      <view class="word-meaning">{{item.meaning}}</view>
+      <view class="word-footer row space-between">
+        <view class="proficiency">
+          <text class="text-muted">熟练度：</text>
+          <view class="stars">
+            <text wx:for="{{5}}" wx:key="index" class="star {{index < item.proficiency ? 'filled' : 'empty'}}">★</text>
+          </view>
+        </view>
+        <text class="add-time text-muted">添加于 {{item.addTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state card" wx:if="{{filteredWords.length === 0 && !loading}}">
+    <view class="empty-icon">📚</view>
+    <text class="empty-text">{{emptyTip}}</text>
+    <button class="btn-primary mt-30" bindtap="goToStudy" wx:if="{{searchKeyword === '' && currentFilter === 'all'}}">
+      去背单词
+    </button>
+  </view>
+</view>
