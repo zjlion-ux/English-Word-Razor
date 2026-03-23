@@ -1,6 +1,12 @@
 <view class="container">
+  <!-- 加载中 -->
+  <view class="loading-state card" wx:if="{{!wordDataLoaded}}">
+    <view class="loading-icon">⏳</view>
+    <text class="loading-text">正在加载单词数据...</text>
+  </view>
+
   <!-- 单元选择器 -->
-  <view class="unit-selector card">
+  <view class="unit-selector card" wx:if="{{wordDataLoaded}}">
     <view class="row space-between">
       <text class="subtitle">Unit {{currentUnit}}</text>
       <view class="unit-controls">
@@ -17,7 +23,7 @@
   </view>
 
   <!-- 单词列表 -->
-  <view class="word-list">
+  <view class="word-list" wx:if="{{wordDataLoaded}}">
     <view wx:for="{{wordList}}" wx:key="id" class="word-item card" bindtap="viewWordDetail" data-word-id="{{item.id}}">
       <view class="word-header row space-between">
         <view class="word-info">
@@ -25,8 +31,8 @@
           <text class="phonetic">{{item.phonetic}}</text>
         </view>
         <view class="word-actions">
-          <image class="audio-icon" src="/images/audio.png" bindtap="playAudio" data-audio="{{item.audio}}" catchtap></image>
-          <image class="star-icon {{item.isMarked ? 'marked' : ''}}" src="{{item.isMarked ? '/images/star-filled.png' : '/images/star-empty.png'}}" bindtap="toggleMark" data-word-id="{{item.id}}" catchtap></image>
+          <text class="audio-icon" bindtap="playAudio" data-audio="{{item.audio}}" catchtap>🔊</text>
+          <text class="star-icon {{item.isMarked ? 'marked' : ''}}" bindtap="toggleMark" data-word-id="{{item.id}}" catchtap>{{item.isMarked ? '⭐' : '☆'}}</text>
         </view>
       </view>
       <view class="word-meaning">{{item.meaning}}</view>
@@ -40,11 +46,21 @@
         <text class="study-count text-muted">已学{{item.studyCount || 0}}次</text>
       </view>
     </view>
+    
+    <!-- 加载更多提示 -->
+    <view class="loading-more" wx:if="{{loadingMore}}">
+      <text class="loading-text">正在加载更多单词...</text>
+    </view>
+    
+    <!-- 没有更多数据提示 -->
+    <view class="no-more" wx:if="{{!hasMore && wordList.length > 0}}">
+      <text class="no-more-text">已加载全部单词</text>
+    </view>
   </view>
 
-  <!-- 学习按钮 -->
-  <view class="study-footer">
-    <button class="btn-primary" bindtap="startStudy" wx:if="{{wordList.length > 0}}">
+  <!-- 学习按钮（固定在底部） -->
+  <view class="study-footer fixed-bottom" wx:if="{{wordDataLoaded && wordList.length > 0}}">
+    <button class="btn-primary" bindtap="startStudy">
       开始学习本单元
     </button>
   </view>

@@ -20,36 +20,60 @@ Page({
       { level: 5, text: '完全掌握' }
     ],
     emptyTip: '你的生词本是空的，快去学习吧~',
-    loading: true
+    loading: true,
+    wordDataLoaded: false
   },
 
   onLoad: function () {
     this.loadMistakeWords()
+
+    // 检查单词数据是否已加载
+    if (app.globalData.wordData.length > 0) {
+      this.setData({ wordDataLoaded: true })
+    } else {
+      // 等待单词数据加载
+      const timer = setInterval(() => {
+        if (app.globalData.wordData.length > 0) {
+          clearInterval(timer)
+          this.setData({ wordDataLoaded: true })
+          this.loadMistakeWords()
+        }
+      }, 100)
+    }
   },
 
   onShow: function () {
-    this.loadMistakeWords()
+    if (this.data.wordDataLoaded) {
+      this.loadMistakeWords()
+    }
   },
 
   // 加载生词本单词
   loadMistakeWords: function () {
+    // 检查单词数据是否已加载
+    if (app.globalData.wordData.length === 0) {
+      return
+    }
+
     this.setData({ loading: true })
-    
+
     const mistakeWordIds = wx.getStorageSync('mistakeWords') || []
     const progress = wx.getStorageSync('wordProgress') || {}
     const allWords = app.globalData.wordData
 
-    // 获取生词本的单词详情
-    const mistakeWords = mistakeWordIds.map(wordId => {
+    // 获取生词本的单词详情，跳过在单词库中已不存在的 id
+    const mistakeWords = mistakeWordIds.reduce((acc, wordId) => {
       const word = allWords.find(w => w.id === wordId)
+      if (!word) return acc   // 单词库中找不到，直接跳过
       const wordProgress = progress[wordId] || {}
-      return {
+      acc.push({
         ...word,
         proficiency: wordProgress.proficiency || 0,
         studyCount: wordProgress.studyCount || 0,
         addTime: this.formatAddTime(wordProgress.lastStudyTime || new Date().toISOString())
-      }
-    }).filter(word => word) // 过滤不存在的单词
+      })
+      return acc
+    }, [])
 
     // 提取单元列表
     const units = [...new Set(mistakeWords.map(word => word.unit))].sort((a, b) => a - b)
@@ -168,7 +192,7 @@ Page({
 
   // 查看单词详情
   viewWordDetail: function (e) {
-    const wordId = e.currentTarget.dataset.wordId
+    const wordId = parseInt(e.currentTarget.dataset.wordId)
     wx.navigateTo({
       url: `/pages/word-detail/word-detail?wordId=${wordId}`
     })
@@ -182,7 +206,7 @@ Page({
 
   // 从生词本移除
   removeFromMistakeBook: function (e) {
-    const wordId = e.currentTarget.dataset.wordId
+    const wordId = parseInt(e.currentTarget.dataset.wordId)
     wx.showModal({
       title: '确认移除',
       content: '确定要将这个单词移出生词本吗？',

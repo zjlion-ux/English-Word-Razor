@@ -1,0 +1,60 @@
+<view class="container">
+  <!-- 结果头部 -->
+  <view class="result-header">
+    <view class="result-icon {{isPass ? 'pass' : 'fail'}}">
+      <text class="icon-text">{{isPass ? '✓' : '✗'}}</text>
+    </view>
+    <text class="result-title">{{isPass ? '测验通过！' : '再接再厉！'}}</text>
+    <view class="star-rating">
+      <text wx:for="{{3}}" wx:key="index" class="star {{index < starRating ? 'active' : ''}}">★</text>
+    </view>
+  </view>
+
+  <!-- 分数卡片 -->
+  <view class="score-card card">
+    <text class="score-label">总得分</text>
+    <text class="score-value">{{score}}</text>
+    <text class="score-total">/ {{totalQuestions * 10}}</text>
+  </view>
+
+  <!-- 详细统计 -->
+  <view class="stats-card card">
+    <view class="stat-item">
+      <text class="stat-value correct">{{correctCount}}</text>
+      <text class="stat-label">正确</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value wrong">{{wrongCount}}</text>
+      <text class="stat-label">错误</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{accuracy}}%</text>
+      <text class="stat-label">正确率</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{timeSpentText}}</text>
+      <text class="stat-label">用时</text>
+    </view>
+  </view>
+
+  <!-- 错题回顾 -->
+  <view class="wrong-questions-card card" wx:if="{{wrongQuestions.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">错题回顾</text>
+      <text class="card-subtitle">已自动加入生词本</text>
+    </view>
+    <view class="wrong-list">
+      <view wx:for="{{wrongQuestions}}" wx:key="word" class="wrong-item">
+        <text class="wrong-word">{{item.word}}</text>
+        <text class="wrong-meaning">{{item.meaning}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="btn btn-primary" bindtap="onRetest">重新测验</button>
+    <button class="btn btn-secondary" bindtap="onBackToList">返回单词列表</button>
+    <button class="btn btn-third" bindtap="onViewMistakeBook" wx:if="{{wrongQuestions.length > 0}}">查看生词本</button>
+  </view>
+</view>

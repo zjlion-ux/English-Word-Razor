@@ -11,7 +11,8 @@
   </view>
 
   <!-- 单词卡片 -->
-  <view class="word-card" wx:if="{{currentWord}}">
+  <view class="word-card" wx:if="{{currentWord && !isComplete}}">
+
     <text class="word">{{currentWord.word}}</text>
     <text class="phonetic">{{currentWord.phonetic}}</text>
     
@@ -41,7 +42,8 @@
   </view>
 
   <!-- 学习操作区 -->
-  <view class="action-section card" wx:if="{{mode === 'study'}}">
+  <view class="action-section card" wx:if="{{mode === 'study' && !isComplete}}">
+
     <view class="proficiency-select">
       <text class="section-title">掌握程度：</text>
       <view class="proficiency-buttons">

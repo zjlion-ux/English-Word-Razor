@@ -21,29 +21,58 @@ Page({
     isComplete: false,
     startTime: null,
     timeSpent: 0,
-    audioContext: null
+    scoreRate: 0,      // 补充初始字段，防止 WXML 首次渲染空白
+    wordDataLoaded: false
   },
 
   onLoad: function (options) {
-    if (options.unit) {
-      this.setData({
-        unit: parseInt(options.unit),
-        startTime: Date.now(),
-        audioContext: wx.createInnerAudioContext()
-      })
+    // audioContext 是原生对象，不放入 data，改用实例属性
+    this._audioContext = wx.createInnerAudioContext()
+    // startTime 始终初始化，避免 finishTest 出现 NaN
+    this.setData({
+      unit: options.unit ? parseInt(options.unit) : 1,
+      startTime: Date.now()
+    })
+
+    // 检查单词数据是否已加载
+    if (app.globalData.wordData.length > 0) {
+      this.setData({ wordDataLoaded: true })
+      this.generateTestQuestions()
+    } else {
+      this._waitTimer = setInterval(() => {
+        if (app.globalData.wordData.length > 0) {
+          clearInterval(this._waitTimer)
+          this._waitTimer = null
+          this.setData({ wordDataLoaded: true })
+          this.generateTestQuestions()
+        }
+      }, 100)
     }
-    this.generateTestQuestions()
   },
 
   onUnload: function () {
-    if (this.data.audioContext) {
-      this.data.audioContext.stop()
+    if (this._audioContext) {
+      this._audioContext.stop()
+      this._audioContext.destroy()
+      this._audioContext = null
+    }
+    if (this._waitTimer) {
+      clearInterval(this._waitTimer)
+      this._waitTimer = null
     }
   },
 
   // 生成测验题目
   generateTestQuestions: function () {
     const allWords = app.globalData.wordData
+    // 如果没有单词数据，显示提示
+    if (allWords.length === 0) {
+      wx.showToast({
+        title: '单词数据加载中',
+        icon: 'none'
+      })
+      return
+    }
     const unitWords = allWords.filter(word => word.unit === this.data.unit)
     
     // 打乱单词顺序
@@ -115,7 +144,8 @@ Page({
 
   // 发音题选择选项
   selectOption: function (e) {
-    const index = e.currentTarget.dataset.index
+    // dataset 传来的值是字符串，需转为数字，否则 selectedOption === index 严格比较永远 false
+    const index = parseInt(e.currentTarget.dataset.index)
     this.setData({
       selectedOption: index,
       canSubmit: true
@@ -125,7 +155,7 @@ Page({
   // 播放题目发音
   playQuestionAudio: function () {
     if (this.data.currentQuestion?.audio) {
-      const audioContext = this.data.audioContext
+      const audioContext = this._audioContext
       audioContext.src = this.data.currentQuestion.audio
       audioContext.play()
       audioContext.onError(() => {
@@ -153,9 +183,12 @@ Page({
     }
 
     if (isCorrect) {
+      const newCorrectCount = this.data.correctCount + 1
       this.setData({
-        correctCount: this.data.correctCount + 1,
-        answerResult: 'correct'
+        correctCount: newCorrectCount,
+        score: newCorrectCount,   // score 与 correctCount 保持同步，不能二次叠加
+        answerResult: 'correct',
+        canSubmit: false
       })
       // 更新熟练度
       app.updateWordProficiency(currentQuestion.id, 5)
@@ -163,16 +196,12 @@ Page({
       this.setData({
         wrongCount: this.data.wrongCount + 1,
         answerResult: 'wrong',
-        wrongQuestions: [...this.data.wrongQuestions, currentQuestion]
+        wrongQuestions: [...this.data.wrongQuestions, currentQuestion],
+        canSubmit: false
       })
-      // 添加到生词本
+      // 答错加入生词本
       app.addToMistakeBook(currentQuestion.id)
     }
-
-    this.setData({
-      score: this.data.correctCount + (isCorrect ? 1 : 0),
-      canSubmit: false
-    })
   },
 
   // 下一题
@@ -186,7 +215,8 @@ Page({
   // 完成测验
   finishTest: function () {
     const timeSpent = Math.round((Date.now() - this.data.startTime) / 1000 / 60)
-    const scoreRate = Math.round((this.data.correctCount / this.data.totalQuestions) * 100)
+    const total = this.data.totalQuestions
+    const scoreRate = total > 0 ? Math.round((this.data.correctCount / total) * 100) : 0
 
     this.setData({
       isComplete: true,

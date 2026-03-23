@@ -18,6 +18,11 @@
   padding: 0 20rpx;
 }
 
+.unit-controls button[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .unit-progress {
   margin-top: 20rpx;
 }
@@ -102,4 +107,37 @@
 .study-footer {
   padding: 40rpx 0 60rpx;
   text-align: center;
+}
+
+/* 固定在底部的样式 */
+.study-footer.fixed-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 30rpx;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1);
+  z-index: 100;
+}
+
+/* 为单词列表添加底部间距，避免被固定按钮遮挡 */
+.word-list {
+  margin-bottom: 120rpx;
+}
+
+/* 加载更多样式 */
+.loading-more {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 24rpx;
+  color: #7f8c8d;
+}
+
+/* 没有更多数据样式 */
+.no-more {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 24rpx;
+  color: #7f8c8d;
 }

@@ -15,19 +15,38 @@ Page({
     isRecording: false,
     pronunciationScore: null,
     isComplete: false,
-    recorderManager: null
+    wordDataLoaded: false
   },
 
   onLoad: function (options) {
+    // recorderManager 是原生对象，不放入 data（setData 会序列化报错），改用实例属性
+    this._recorderManager = wx.getRecorderManager()
+
     this.setData({
       mode: options.mode || 'view',
       wordId: options.wordId ? parseInt(options.wordId) : null,
       unit: options.unit ? parseInt(options.unit) : null,
-      recorderManager: wx.getRecorderManager()
     })
 
     this.initRecorder()
-    
+
+    // 检查单词数据是否已加载
+    if (app.globalData.wordData.length > 0) {
+      this.setData({ wordDataLoaded: true })
+      this.initData()
+    } else {
+      // 等待单词数据加载
+      const timer = setInterval(() => {
+        if (app.globalData.wordData.length > 0) {
+          clearInterval(timer)
+          this.setData({ wordDataLoaded: true })
+          this.initData()
+        }
+      }, 100)
+    }
+  },
+
+  initData: function() {
     if (this.data.mode === 'study' && this.data.unit) {
       this.initStudyMode()
     } else if (this.data.wordId) {
@@ -36,14 +55,14 @@ Page({
   },
 
   onUnload: function () {
-    if (this.data.recorderManager) {
-      this.data.recorderManager.stop()
+    if (this._recorderManager) {
+      this._recorderManager.stop()
     }
   },
 
   // 初始化录音管理器
   initRecorder: function () {
-    const recorderManager = this.data.recorderManager
+    const recorderManager = this._recorderManager
     
     recorderManager.onStop((res) => {
       console.log('录音结束', res)
@@ -64,8 +83,17 @@ Page({
   // 初始化学习模式
   initStudyMode: function () {
     const allWords = app.globalData.wordData
+    // 检查是否有单词数据
+    if (allWords.length === 0) {
+      wx.showToast({
+        title: '单词数据加载中',
+        icon: 'none'
+      })
+      return
+    }
+
     const unitWords = allWords.filter(word => word.unit === this.data.unit)
-    
+
     this.setData({
       wordList: unitWords,
       totalWords: unitWords.length,
@@ -77,7 +105,10 @@ Page({
 
   // 加载单词详情
   loadWordDetail: function () {
-    const word = app.globalData.wordData.find(w => w.id === this.data.wordId)
+    const allWords = app.globalData.wordData
+    if (allWords.length === 0) return
+
+    const word = allWords.find(w => w.id === this.data.wordId)
     if (word) {
       const mistakeWords = wx.getStorageSync('mistakeWords') || []
       this.setData({
@@ -89,6 +120,10 @@ Page({
 
   // 加载当前学习的单词
   loadCurrentWord: function () {
+    if (this.data.wordList.length === 0) {
+      return
+    }
+
     if (this.data.currentIndex >= this.data.wordList.length) {
       this.setData({ isComplete: true })
       return
@@ -96,7 +131,7 @@ Page({
 
     const currentWord = this.data.wordList[this.data.currentIndex]
     const mistakeWords = wx.getStorageSync('mistakeWords') || []
-    const progress = Math.round(((this.data.currentIndex) / this.data.totalWords) * 100)
+    const progress = Math.min(Math.round((this.data.currentIndex / this.data.totalWords) * 100), 100)
 
     this.setData({
       currentWord: currentWord,
@@ -123,26 +158,36 @@ Page({
 
   // 标记熟练度
   markProficiency: function (e) {
+    // 防重复点击：已完成或正在切换时忽略
+    if (this.data.isComplete || this._proficiencyLocked) return
+    this._proficiencyLocked = true
+
     const level = parseInt(e.currentTarget.dataset.level)
-    const wordId = this.data.currentWord.id
-    
-    app.updateWordProficiency(wordId, level)
-    
+    const currentWord = this.data.currentWord
+    if (!currentWord) {
+      this._proficiencyLocked = false
+      return
+    }
+
+    app.updateWordProficiency(currentWord.id, level)
+
     // 下一个单词
     this.nextWord()
   },
 
   // 下一个单词
   nextWord: function () {
-    this.setData({
-      currentIndex: this.data.currentIndex + 1
+    const nextIndex = this.data.currentIndex + 1
+    this.setData({ currentIndex: nextIndex }, () => {
+      this.loadCurrentWord()
+      // setData 回调后再解锁，确保 loadCurrentWord 读到最新 index
+      this._proficiencyLocked = false
     })
-    this.loadCurrentWord()
   },
 
   // 切换录音状态
   toggleRecording: function () {
-    const recorderManager = this.data.recorderManager
+    const recorderManager = this._recorderManager
     
     if (this.data.isRecording) {
       recorderManager.stop()
@@ -221,7 +266,7 @@ Page({
   onShareAppMessage: function () {
     const word = this.data.currentWord
     return {
-      title: `我正在背单词：${word.word} - ${word.meaning}`,
+      title: word ? `我正在背单词：${word.word} - ${word.meaning}` : '一起来背单词吧！',
       path: '/pages/index/index'
     }
   }

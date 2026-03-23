@@ -272,3 +272,29 @@ page {
     box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
   }
 }
+
+/* 加载状态 */
+.loading-state {
+  text-align: center;
+  padding: 80rpx 40rpx;
+}
+
+.loading-icon {
+  font-size: 80rpx;
+  margin-bottom: 30rpx;
+  animation: rotate 2s infinite linear;
+}
+
+.loading-text {
+  font-size: 32rpx;
+  color: #7f8c8d;
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

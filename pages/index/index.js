@@ -9,15 +9,70 @@ Page({
     currentUnit: 1,
     dailyTarget: 20,
     learnedToday: 0,
-    progress: 0
+    progress: 0,
+    wordDataLoaded: false
   },
 
   onLoad: function () {
     this.initPage()
+
+    // 优先从本地 words.js 加载数据
+    if (app.globalData.wordData.length === 0) {
+      this.loadWordDataFromLocalFile()
+    }
+
+    // 检查单词数据是否已加载
+    if (app.globalData.wordData.length > 0) {
+      this.setData({ wordDataLoaded: true })
+      this.loadStudyData()
+    } else {
+      this._waitTimer = setInterval(() => {
+        if (app.globalData.wordData.length > 0) {
+          clearInterval(this._waitTimer)
+          this._waitTimer = null
+          this.setData({ wordDataLoaded: true })
+          this.loadStudyData()
+        }
+      }, 100)
+    }
   },
 
   onShow: function () {
-    this.loadStudyData()
+    // 每次显示页面时都检查单词数据
+    if (app.globalData.wordData.length > 0) {
+      this.setData({ wordDataLoaded: true })
+      this.loadStudyData()
+    } else {
+      // 避免重复开启定时器
+      if (this._waitTimer) return
+      this._waitTimer = setInterval(() => {
+        if (app.globalData.wordData.length > 0) {
+          clearInterval(this._waitTimer)
+          this._waitTimer = null
+          this.setData({ wordDataLoaded: true })
+          this.loadStudyData()
+        }
+      }, 100)
+    }
+  },
+
+  onUnload: function () {
+    if (this._waitTimer) {
+      clearInterval(this._waitTimer)
+      this._waitTimer = null
+    }
+  },
+
+  // 从本地 JS 文件加载单词数据
+  loadWordDataFromLocalFile: function() {
+    try {
+      const data = require('../../data/words.js')
+      if (data && data.words && data.words.length > 0) {
+        app.loadWordDataFromLocal(data.words, data.totalUnits)
+      }
+    } catch (e) {
+      console.error('加载 words.js 失败', e)
+    }
   },
 
   // 初始化页面
@@ -32,9 +87,14 @@ Page({
 
   // 加载学习数据
   loadStudyData: function () {
+    // 检查单词数据是否已加载
+    if (app.globalData.wordData.length === 0) {
+      return
+    }
+
     const progress = wx.getStorageSync('wordProgress') || {}
     const today = new Date().toDateString()
-    
+
     let todayCount = 0
     let totalCount = 0
     let masteredCount = 0
@@ -51,21 +111,23 @@ Page({
 
     const totalWords = app.globalData.wordData.length
     const masteryRate = totalWords > 0 ? Math.round((masteredCount / totalWords) * 100) : 0
-    const progress = Math.min(Math.round((todayCount / this.data.dailyTarget) * 100), 100)
+    const todayProgress = Math.min(Math.round((todayCount / this.data.dailyTarget) * 100), 100)
 
     this.setData({
       todayStudyCount: todayCount,
       totalStudyCount: totalCount,
       masteryRate: masteryRate,
       learnedToday: todayCount,
-      progress: progress
+      progress: todayProgress
     })
   },
 
   // 开始学习
   startLearning: function () {
-    wx.navigateTo({
-      url: `/pages/word-list/word-list?unit=${this.data.currentUnit}`
+    // 保存当前单元到全局数据
+    app.globalData.currentUnit = this.data.currentUnit
+    wx.switchTab({
+      url: '/pages/word-list/word-list'
     })
   },
 
